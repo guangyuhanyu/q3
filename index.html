@@ -179,7 +179,7 @@ var h0=(location.hash||'').slice(1);if(h0&&document.getElementById('s-'+h0)){his
     document.getElementById('gy-pyh').textContent=on?'':'Bấm vào một chữ để xem phiên âm của chữ đó';
     [].forEach.call(L.querySelectorAll('ruby.show'),function(x){x.classList.remove('show');});};
   L.addEventListener('click',function(e){if(L.classList.contains('py-on'))return;var r=e.target.closest&&e.target.closest('ruby');if(r)r.classList.toggle('show');});
-};pyToggle();function fitBanks(){document.querySelectorAll('.bank').forEach(function(b){var s=100;b.style.fontSize='';while(b.scrollWidth>b.clientWidth+1&&s>45){s-=5;b.style.fontSize=s+'%';}});};fitBanks();addEventListener("load",fitBanks);addEventListener("resize",fitBanks);</script><script src="gy-config.js?v=1"></script><script src="gy-auth.js?v=1"></script><script>
+};pyToggle();function fitBanks(){document.querySelectorAll('.bank').forEach(function(b){var s=100;b.style.fontSize='';while(b.scrollWidth>b.clientWidth+1&&s>45){s-=5;b.style.fontSize=s+'%';}});};fitBanks();addEventListener("load",fitBanks);addEventListener("resize",fitBanks);</script><script src="gy-config.js?v=1"></script><script src="gy-auth.js?v=4"></script><script>
 (function(){
 var bar=document.getElementById('mbar'),toastT;
 function toast(t){var el=document.querySelector('.gy-toast');if(!el){el=document.createElement('div');el.className='gy-toast';document.body.appendChild(el);}
