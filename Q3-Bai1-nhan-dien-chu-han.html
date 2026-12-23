@@ -137,7 +137,9 @@ let lastPos=-1;function mix(o){let r,n=0;do{r=shuffle(o);n++}while(r.findIndex(x
 const V=Object.fromEntries(D.vocab.map(v=>[v[0],v]));
 let zv=null;function pick(){if(!("speechSynthesis" in window))return;const vs=speechSynthesis.getVoices();zv=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
 if("speechSynthesis" in window){pick();speechSynthesis.onvoiceschanged=pick}
-function say(t){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[AB]：/g,""));u.lang="zh-CN";if(zv)u.voice=zv;u.rate=.8;speechSynthesis.speak(u)}
+var GYT={"猜":"audio/tu-1.mp3","一定":"audio/tu-2.mp3","聪明":"audio/tu-3.mp3","越来越":"audio/tu-4.mp3","希望":"audio/tu-5.mp3","做":"audio/tu-6.mp3","翻译":"audio/tu-7.mp3","公司":"audio/tu-8.mp3","派":"audio/tu-9.mp3","先":"audio/tu-10.mp3","然后":"audio/tu-11.mp3","发音":"audio/tu-12.mp3","关照":"audio/tu-13.mp3","同屋":"audio/tu-14.mp3","一边，一边":"audio/tu-15.mp3","京剧":"audio/tu-16.mp3","从来":"audio/tu-17.mp3","段":"audio/tu-18.mp3","职员":"audio/tu-19.mp3","华裔":"audio/tu-20.mp3","特别":"audio/tu-21.mp3","为了":"audio/tu-22.mp3","头":"audio/tu-64.mp3","同意":"audio/tu-80.mp3","发现":"audio/tu-109.mp3","发":"audio/tu-140.mp3","飞龙":"audio/ten-1.mp3","李钟文":"audio/ten-2.mp3","韩国":"audio/ten-3.mp3","法国":"audio/ten-4.mp3","望月智子":"audio/ten-5.mp3","爱珍":"audio/ten-6.mp3","美国":"audio/ten-7.mp3","日本":"audio/ten-8.mp3","印度尼西亚":"audio/ten-9.mp3","林福民":"audio/ten-10.mp3","去法国的中国人越来越多，我希望以后做汉语翻译。":"audio/bai1-doc-1.mp3","我的发音不太好，请多多关照。":"audio/bai1-doc-2.mp3","我从来没听过京剧，你现在能唱一段吗？":"audio/bai1-doc-3.mp3"};var GYA=null;function gyPhat(src,loi){if(GYA){GYA.pause();GYA=null}if("speechSynthesis" in window)speechSynthesis.cancel();var a=new Audio(src),x=0,f=function(){if(x||GYA!==a)return;x=1;GYA=null;loi()};GYA=a;a.onerror=f;var p=a.play();if(p&&p.catch)p.catch(f)}
+function say(t,p){const k=String(t).replace(/[（）]/g,"").replace(/…+/g,"，").replace(/^，|，$/g,""),s=GYT[k+"|"+p]||GYT[k];if(s)gyPhat(s,()=>sayMay(t));else sayMay(t)}
+function sayMay(t){if(GYA){GYA.pause();GYA=null}if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[AB]：/g,""));u.lang="zh-CN";if(zv)u.voice=zv;u.rate=.8;speechSynthesis.speak(u)}
 const KIND={lr:"trái – phải",tb:"trên – dưới",bl:"nửa bao (trái – dưới)",tl:"nửa bao (trên – trái)",full:"bao kín"};
 const hz=t=>`<span class="hz">${t}</span>`;
 const info=(h,p,m)=>{const v=V[h];p=p||(v&&v[1])||"";m=m||(v&&v[2])||"";return `${hz(h)}${p?` <span class="pyf">${p}</span>`:""}${m?` · <span class="vif">${m}</span>`:""}`};
@@ -221,9 +223,9 @@ h2("the",D.rh.the,"Thẻ ghi nhớ");
   paper.appendChild(box);
   let order=D.vocab.map((v,i)=>i),i=0;const fl=$(".flash",box);
   const draw=()=>{const v=D.vocab[order[i]];fl.classList.remove("flip");$(".f",fl).innerHTML=`<span class="hz">${v[0]}</span><span class="t">Đọc to trước, rồi bấm để lật</span>`;$(".b",fl).innerHTML=`<span class="hz">${v[0]}</span><span class="p">${v[1]}</span><span class="m">${v[2]}</span>`;$(".c",box).textContent=`${i+1} / ${order.length}`};
-  fl.onclick=()=>{fl.classList.toggle("flip");if(fl.classList.contains("flip"))say(D.vocab[order[i]][0])};
+  fl.onclick=()=>{fl.classList.toggle("flip");if(fl.classList.contains("flip"))say(D.vocab[order[i]][0],D.vocab[order[i]][1])};
   $$("[data-m]",box).forEach(x=>x.onclick=()=>{i=(i+ +x.dataset.m+order.length)%order.length;draw()});
-  $("[data-s]",box).onclick=()=>say(D.vocab[order[i]][0]);
+  $("[data-s]",box).onclick=()=>say(D.vocab[order[i]][0],D.vocab[order[i]][1]);
   $$("[data-o]",box).forEach(x=>x.onclick=()=>{$$("[data-o]",box).forEach(y=>y.classList.toggle("on",y===x));order=x.dataset.o==="1"?shuffle(D.vocab.map((v,k)=>k)):D.vocab.map((v,k)=>k);i=0;draw()});
   draw()})();
 paper.appendChild(el("div","note",`Học xong bài này: làm lại những câu chọn sai, đọc to hết thẻ ghi nhớ. Ôn mỗi ngày vài phút sẽ nhớ mặt chữ rất nhanh.`));
