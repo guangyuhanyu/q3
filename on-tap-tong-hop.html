@@ -60,19 +60,29 @@ const NOT=n=>`Mã của <b>${n}</b> chưa được mở phần này. Liên hệ 
 /* Kiểm tra cuối quyển đã có mục riêng ở cột trái trang chủ → ẩn ô trùng trong màn hình đầu của trang ôn tập */
 function boKiemTra(){
   var chu=function(e){return (e.textContent||"").normalize("NFC").replace(/\s+/g," ").trim()};
+  var TEN=/^[^a-zà-ỹđ]*(bài |đề |làm )?(kiểm tra|thi)( thử)? ?(cuối|hết|toàn|tổng|quyển|khoá|khóa)|期末|kiểm tra cuối/i;
   function an(){
-    var moc=[].filter.call(document.querySelectorAll("h1,h2,h3,h4,b,strong,div,span"),function(e){return !e.children.length&&/^(ôn từ vựng|luyện tập tổng hợp)$/i.test(chu(e))});
-    var dau=moc.filter(function(e){return /^ôn/i.test(chu(e))})[0];if(!dau)return;
-    var nha=dau;while(nha.parentElement&&!moc.some(function(m){return !/^ôn/i.test(chu(m))&&nha.contains(m)}))nha=nha.parentElement;
-    if(nha===document.body||nha===document.documentElement)return;
-    nha=nha.closest(".view,.scr,section")||nha;
-    [].forEach.call(nha.querySelectorAll("a,button,h1,h2,h3,h4,b,strong,div,span,p"),function(e){
-      if(!/kiem-tra-cuoi/.test(e.getAttribute("href")||"")&&(e.children.length||!/kiểm tra cuối|thi cuối|期末/i.test(chu(e))))return;
-      while(e.parentElement&&e.parentElement!==nha&&!moc.some(function(m){return e.parentElement.contains(m)}))e=e.parentElement;
-      if(!moc.some(function(m){return e.contains(m)}))e.style.setProperty("display","none","important");
+    var moc=[].filter.call(document.querySelectorAll("h1,h2,h3,h4,b,strong,div,span"),function(e){return /^(ôn từ vựng|ôn ngữ pháp|luyện tập tổng hợp)$/i.test(chu(e))});
+    if(!moc.length)return;
+    var co=function(x){return moc.some(function(m){return x.contains(m)})};
+    /* thẻ = khối lớn nhất quanh ô kiểm tra mà không chứa ô ôn tập nào */
+    var giau=function(e,nha){
+      while(e.parentElement&&e.parentElement!==nha&&e.parentElement!==document.body&&!co(e.parentElement))e=e.parentElement;
+      if(!co(e)&&e.style.display!=="none")e.style.setProperty("display","none","important");
+    };
+    moc.filter(function(e){return /^ôn từ/i.test(chu(e))}).forEach(function(d){
+      var nha=d;while(nha.parentElement&&nha!==document.body&&!moc.some(function(m){return /^luyện/i.test(chu(m))&&nha.contains(m)}))nha=nha.parentElement;
+      nha=nha.closest(".view,.scr,section")||nha;
+      [].forEach.call(nha.querySelectorAll("h1,h2,h3,h4,a,button,b,strong,div,span"),function(e){
+        var noi=(e.getAttribute("href")||"")+(e.getAttribute("onclick")||"")+(e.getAttribute("data-go")||"");
+        if(/kiem-?tra|exam|thi-?cuoi/i.test(noi)){giau(e,nha);return}
+        if(nha===document.body&&!/^H[1-4]$/.test(e.tagName))return;
+        if(e.children.length&&!/^H[1-4]$/.test(e.tagName))return;
+        var t=chu(e);if(t.length<70&&TEN.test(t))giau(e,nha);
+      });
     });
   }
-  an();addEventListener("load",an);setTimeout(an,600);
+  an();addEventListener("load",an);addEventListener("DOMContentLoaded",an);[300,900,2000].forEach(function(t){setTimeout(an,t)});
 }
 async function openLesson(){
   try{const html=await GY.decrypt(UNIT,document.getElementById("gy-data").textContent.trim());
