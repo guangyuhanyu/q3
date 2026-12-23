@@ -57,9 +57,27 @@ button.go[disabled]{opacity:.6}
 const UNIT="T1_12";
 const panel=document.getElementById("panel");
 const NOT=n=>`Mã của <b>${n}</b> chưa được mở phần này. Liên hệ Thầy Vy để mở thêm.`;
+/* Kiểm tra cuối quyển đã có mục riêng ở cột trái trang chủ → ẩn ô trùng trong màn hình đầu của trang ôn tập */
+function boKiemTra(){
+  var chu=function(e){return (e.textContent||"").normalize("NFC").replace(/\s+/g," ").trim()};
+  function an(){
+    var moc=[].filter.call(document.querySelectorAll("h1,h2,h3,h4,b,strong,div,span"),function(e){return !e.children.length&&/^(ôn từ vựng|luyện tập tổng hợp)$/i.test(chu(e))});
+    var dau=moc.filter(function(e){return /^ôn/i.test(chu(e))})[0];if(!dau)return;
+    var nha=dau;while(nha.parentElement&&!moc.some(function(m){return !/^ôn/i.test(chu(m))&&nha.contains(m)}))nha=nha.parentElement;
+    if(nha===document.body||nha===document.documentElement)return;
+    nha=nha.closest(".view,.scr,section")||nha;
+    [].forEach.call(nha.querySelectorAll("a,button,h1,h2,h3,h4,b,strong,div,span,p"),function(e){
+      if(!/kiem-tra-cuoi/.test(e.getAttribute("href")||"")&&(e.children.length||!/kiểm tra cuối|thi cuối|期末/i.test(chu(e))))return;
+      while(e.parentElement&&e.parentElement!==nha&&!moc.some(function(m){return e.parentElement.contains(m)}))e=e.parentElement;
+      if(!moc.some(function(m){return e.contains(m)}))e.style.setProperty("display","none","important");
+    });
+  }
+  an();addEventListener("load",an);setTimeout(an,600);
+}
 async function openLesson(){
   try{const html=await GY.decrypt(UNIT,document.getElementById("gy-data").textContent.trim());
-    document.open();document.write(html);document.close();return true}
+    const cut=html.toLowerCase().lastIndexOf("</body>"),them="<script>("+boKiemTra+")()<\/script>";
+    document.open();document.write(cut<0?html+them:html.slice(0,cut)+them+html.slice(cut));document.close();return true}
   catch(e){if(e.message==="old"){panel.innerHTML='<p class="msg">Trình duyệt quá cũ. Hãy cập nhật iOS / Chrome rồi mở lại.</p>';return true}return false}
 }
 function form(msg){
