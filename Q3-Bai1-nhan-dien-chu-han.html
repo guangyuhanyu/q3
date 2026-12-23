@@ -222,9 +222,19 @@ h2("the",D.rh.the,"Thẻ ghi nhớ");
   <div class="fcnav noprint"><button type="button" class="sbtn" data-m="-1">← Thẻ trước</button><span class="c"></span><button type="button" class="sbtn" data-m="1">Thẻ sau →</button><button type="button" class="sbtn" data-s>Nghe</button></div>`;
   paper.appendChild(box);
   let order=D.vocab.map((v,i)=>i),i=0;const fl=$(".flash",box);
-  const draw=()=>{const v=D.vocab[order[i]];fl.classList.remove("flip");$(".f",fl).innerHTML=`<span class="hz">${v[0]}</span><span class="t">Đọc to trước, rồi bấm để lật</span>`;$(".b",fl).innerHTML=`<span class="hz">${v[0]}</span><span class="p">${v[1]}</span><span class="m">${v[2]}</span>`;$(".c",box).textContent=`${i+1} / ${order.length}`};
+  const draw=()=>{const v=D.vocab[order[i]];fl.classList.remove("flip");$(".f",fl).innerHTML=`<span class="hz">${v[0]}</span><span class="t">Đọc to trước, rồi bấm để lật${matchMedia('(pointer:coarse)').matches?' · Lướt để đổi thẻ':''}</span>`;$(".b",fl).innerHTML=`<span class="hz">${v[0]}</span><span class="p">${v[1]}</span><span class="m">${v[2]}</span>`;$(".c",box).textContent=`${i+1} / ${order.length}`};
   fl.onclick=()=>{fl.classList.toggle("flip");if(fl.classList.contains("flip"))say(D.vocab[order[i]][0],D.vocab[order[i]][1])};
   $$("[data-m]",box).forEach(x=>x.onclick=()=>{i=(i+ +x.dataset.m+order.length)%order.length;draw()});
+function gyLuot(k,doi){var x0,y0,t0,dx=0,h=0;k.style.touchAction='pan-y pinch-zoom';k.parentNode.style.overflow='hidden';
+function ve(){k.style.transition='transform .2s ease-out,opacity .2s';k.style.transform='';k.style.opacity=''}
+k.addEventListener('touchstart',function(e){h=0;dx=0;if(e.touches.length>1){h=-1;ve();return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+k.addEventListener('touchmove',function(e){if(h<0)return;if(e.touches.length>1){h=-1;ve();return}var a=e.touches[0].clientX-x0,b=e.touches[0].clientY-y0;
+if(!h){if(Math.abs(a)<8&&Math.abs(b)<8)return;h=Math.abs(a)>Math.abs(b)?1:-1;if(h<0)return}
+if(e.cancelable)e.preventDefault();dx=a;k.style.transition='none';k.style.transform='translateX('+a+'px)';k.style.opacity=Math.max(.35,1-Math.abs(a)/400)},{passive:false});
+k.addEventListener('touchend',function(){if(h!==1)return;h=0;var d=dx<0?1:-1;if(Math.abs(dx)<(Date.now()-t0<300?25:60)){ve();return}
+doi(d);k.style.transition='none';k.style.transform='translateX('+d*90+'px)';k.style.opacity='.2';void k.offsetWidth;ve()});
+k.addEventListener('touchcancel',function(){if(h===1)ve();h=-1})}
+  {const w=el("div","");fl.before(w);w.appendChild(fl);gyLuot(fl,d=>{const n=$(".in",fl);n.style.transition="none";i=(i+d+order.length)%order.length;draw();void n.offsetWidth;n.style.transition=""})}
   $("[data-s]",box).onclick=()=>say(D.vocab[order[i]][0],D.vocab[order[i]][1]);
   $$("[data-o]",box).forEach(x=>x.onclick=()=>{$$("[data-o]",box).forEach(y=>y.classList.toggle("on",y===x));order=x.dataset.o==="1"?shuffle(D.vocab.map((v,k)=>k)):D.vocab.map((v,k)=>k);i=0;draw()});
   draw()})();
